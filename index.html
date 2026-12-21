@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src blob:; object-src 'none'; base-uri 'none'">
+  <title>实验配液计算器</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="materials.css"><link rel="stylesheet" href="brand.css">
+  <link rel="stylesheet" href="cells.css">
+<link rel="stylesheet" href="mobile.css"><link rel="icon" href="icon192.png"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon180.png"><meta name="theme-color" content="#dcecff"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="stylesheet" href="pwa.css"></head>
+<body data-module="mix"><div id="loading" role="status" aria-label="正在启动实验配液计算器"><video muted playsinline disablepictureinpicture></video><img src="water.png" alt="" hidden></div><script src="splash.js"></script>
+  <div class="backdrop" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="glass-ribbon"></div></div>
+  <div class="app">
+    <header class="app-header"><div><h1 class="brand-title" aria-label="实验配液计算器"><img src="brand-wordmark.svg" alt="" aria-hidden="true" draggable="false"><span class="brand-fallback" aria-hidden="true">实验配液计算器</span></h1></div><div class="header-actions"><span id="version">离线桌面版</span><button id="openCFU">OD600 ↔ CFU</button><button id="help" class="subtle">使用说明</button></div></header>
+    <nav class="module-tabs" role="tablist" aria-label="计算模块"><button type="button" id="mixTab" role="tab" aria-selected="true" aria-controls="mixPanel">菌液配比</button><button type="button" id="materialsTab" role="tab" aria-selected="false" aria-controls="materialsPanel" tabindex="-1">材料配制</button><button type="button" id="cellsTab" role="tab" aria-selected="false" aria-controls="cellsPanel" tabindex="-1">细胞计数分组</button></nav>
+    <section id="mixPanel" class="module-panel" role="tabpanel" aria-labelledby="mixTab">
+    <div id="notice" class="notice" role="alert" tabindex="-1" hidden></div>
+    <div class="workspace">
+      <main class="glass worksheet">
+        <section class="worksheet-inputs" aria-labelledby="culturesHeading">
+          <div class="section-head culture-toolbar"><h2 id="culturesHeading">菌液读数</h2><div class="inline"><label for="cultureCount" class="muted">菌种数量</label><input type="number" id="cultureCount" min="1" value="3"><button id="applyCount">设置</button><button id="addRow">＋ 增加一行</button></div></div>
+          <div class="culture-columns column-labels"><span>菌种 / 样品名</span><span>测得初始 OD</span><span>测定稀释倍数</span><span>OD 贡献比例</span><span></span></div>
+          <div id="cultures" aria-label="菌液读数列表"></div>
+          <p class="hint">OD 须扣除空白。原液直测填 1，稀释 10 倍填 10。</p>
+        </section>
+        <div class="divider"></div>
+        <section class="worksheet-inputs" aria-labelledby="targetHeading">
+          <h2 id="targetHeading">配液目标</h2>
+          <div class="targets">
+            <div class="worksheet-field"><label for="targetOD">混合液目标总 OD</label><input id="targetOD" class="numeric-input" inputmode="decimal" autocomplete="off"></div>
+            <div class="worksheet-field">
+              <label for="volume">最终总体积</label>
+              <div class="unit-field"><input id="volume" class="numeric-input" inputmode="decimal" autocomplete="off"><select id="unit" aria-label="最终总体积单位"><option>µL</option><option>mL</option></select></div>
+            </div>
+          </div>
+          <div id="mixCalculateActions" class="calculate-actions">
+            <div class="mix-mode-options">
+              <div class="modes" role="radiogroup" aria-label="配液流程"><label><input type="radio" name="mode" value="separate" checked>分别稀释后混合</label><label><input type="radio" name="mode" value="direct">原液直接混合</label></div>
+            </div>
+            <button id="calculate" type="button" class="primary" disabled>计算配液量</button>
+          </div>
+        </section>
+        <div class="divider"></div>
+        <section class="results" aria-labelledby="resultHeading"><div class="section-head"><div class="inline"><h2 id="resultHeading">配液结果</h2><span id="resultBadge" class="badge">待计算</span></div><div class="inline"><button id="copyResult" disabled>复制配液表</button><button id="exportCSV" disabled>导出 CSV</button></div></div>
+          <div id="resultViewport" class="result-viewport" role="region" aria-labelledby="resultHeading" tabindex="0"><table><thead><tr id="resultHeaders"></tr></thead><tbody id="resultRows"></tbody></table><div id="emptyResult" class="empty-result"><strong>填写配液参数后计算</strong></div></div>
+          <p id="summary" class="hint"></p>
+        </section>
+      </main>
+      <aside class="glass sidebar" aria-label="模板管理">
+        <div class="section-head"><h2>模板库</h2><span id="templateCount" class="muted">0 个模板</span></div>
+        <button id="newRecipe" class="wide">＋ 新建空白配方</button>
+        <select id="templateList" size="4" aria-label="选择模板"></select>
+        <button id="loadTemplate" class="wide">调用选中模板</button>
+        <div class="divider"></div><h2>保存当前配方</h2>
+        <p id="currentTemplate" class="muted current">当前配方：未保存</p>
+        <label for="templateName">模板名称</label><input id="templateName" autocomplete="off">
+        <label class="check"><input id="includeOD" type="checkbox">包含本次初始 OD</label>
+        <button id="saveAs" class="wide">保存为新模板 / 另存为</button><button id="updateTemplate" class="wide">更新当前模板</button>
+        <div class="template-actions"><button id="renameTemplate" class="subtle">重命名</button><button id="deleteTemplate" class="danger">删除</button></div>
+      </aside>
+    </div>
+    <footer><span id="status" role="status" aria-live="polite">正在加载本地模板…</span></footer>
+    </section>
+    <section id="materialsPanel" class="module-panel" role="tabpanel" aria-labelledby="materialsTab" hidden>
+      <div id="materialNotice" class="notice" role="alert" tabindex="-1" hidden></div>
+      <div class="workspace material-workspace">
+        <main class="glass worksheet material-worksheet">
+          <section class="worksheet-inputs" aria-labelledby="materialTargetHeading">
+            <h2 id="materialTargetHeading">配制目标</h2>
+            <div class="material-targets">
+              <div class="worksheet-field"><label for="materialBasis">浓度口径</label><select id="materialBasis"><option value="ww">w/w · 质量 / 质量</option><option value="wv">w/v · 质量 / 体积</option><option value="vv">v/v · 体积 / 体积</option><option value="molar">摩尔浓度 · 称取纯组分</option><option value="dilution">母液稀释 · 按浓度取液</option></select></div>
+              <div class="worksheet-field">
+                <label id="materialTotalLabel" for="materialTotal">最终总质量</label>
+                <div class="unit-field"><input id="materialTotal" class="numeric-input" inputmode="decimal" autocomplete="off"><select id="materialUnit" aria-label="最终总量单位"><option>g</option><option>mg</option><option>kg</option></select></div>
+              </div>
+              <div class="worksheet-field"><label for="materialSolvent">溶剂 / 基质名称（可选）</label><input id="materialSolvent" autocomplete="off" maxlength="120"></div>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="worksheet-inputs" aria-labelledby="materialComponentsHeading">
+            <div class="section-head material-toolbar"><h2 id="materialComponentsHeading">材料组分</h2><div class="material-toolbar-actions"><label id="materialMassUnitLabel" class="material-output-unit" hidden>称量单位<select id="materialMassUnit"><option>g</option><option selected>mg</option><option>μg</option></select></label><label id="materialTakeUnitLabel" class="material-output-unit" hidden>取液单位<select id="materialTakeUnit"><option>µL</option><option>mL</option><option>L</option></select></label><button type="button" id="materialAdd">＋ 增加组分</button></div></div>
+            <div class="material-columns column-labels"><span>材料名称</span><span id="materialStockLabel" hidden>母液浓度</span><span><span id="materialPercentLabel">目标浓度（w/w）</span> <span id="percentHint">20% 填 20</span></span><span id="materialMolarMassLabel" hidden>摩尔质量</span><span></span></div>
+            <div id="materialComponents" aria-label="材料组分列表"></div>
+            <div id="materialCalculateActions" class="calculate-actions"><p id="materialInputHint" class="hint"></p><button type="button" id="materialCalculate" class="primary" disabled>计算材料用量</button></div>
+          </section>
+          <div class="divider"></div>
+          <section class="results material-results" aria-labelledby="materialResultHeading">
+            <div class="section-head"><div class="inline"><h2 id="materialResultHeading">配制结果</h2><span id="materialResultBadge" class="badge">待计算</span></div><div class="inline"><button type="button" id="materialCopy" disabled>复制配制表</button><button type="button" id="materialExport" disabled>导出 CSV</button></div></div>
+            <div class="result-viewport material-result-viewport" role="region" aria-labelledby="materialResultHeading" tabindex="0"><table><thead><tr id="materialResultHeaders"></tr></thead><tbody id="materialResultRows"></tbody></table><div id="materialEmpty" class="empty-result"><strong>填写材料配方后计算</strong></div></div>
+            <p id="materialSummary" class="hint"></p>
+            <p id="materialDilutionWarning" class="material-dilution-warning" role="status" hidden></p>
+          </section>
+        </main>
+        <aside class="glass sidebar material-sidebar" aria-label="材料模板管理">
+          <div class="section-head"><h2>材料模板</h2><span id="materialTemplateCount" class="muted">0 个模板</span></div>
+          <button type="button" id="materialNew" class="wide">＋ 新建空白配方</button>
+          <div id="materialTemplates" role="listbox" tabindex="0" aria-label="选择材料模板"></div>
+          <div id="materialTemplatePreview" popover="manual" tabindex="-1"></div>
+          <button type="button" id="materialLoad" class="wide" disabled>调用选中模板</button>
+          <div class="divider"></div><h2>保存当前配方</h2>
+          <p id="materialCurrent" class="muted current">当前配方：未保存</p>
+          <label for="materialTemplateName">模板名称</label><input id="materialTemplateName" autocomplete="off" maxlength="120">
+          <button type="button" id="materialSaveAs" class="wide">保存为新模板 / 另存为</button>
+          <button type="button" id="materialUpdate" class="wide" disabled>更新当前模板</button>
+          <button type="button" id="materialDelete" class="danger wide">删除选中模板</button>
+        </aside>
+      </div>
+      <footer><span id="materialStatus" role="status" aria-live="polite"></span></footer>
+    </section>
+    <section id="cellsPanel" class="module-panel" role="tabpanel" aria-labelledby="cellsTab" hidden>
+      <div class="workspace">
+        <aside class="glass sidebar worksheet-inputs" aria-labelledby="stockHeading">
+          <h2 id="stockHeading">细胞原液</h2>
+          <div id="stockFields">
+            <div class="worksheet-field">
+              <label for="cellConcentration">活细胞浓度（个/mL）</label>
+              <input id="cellConcentration" class="numeric-input" placeholder="如 1.99E+06" autocomplete="off">
+              <p class="hint">直接填计数仪的活细胞浓度。</p>
+            </div>
+            <div class="worksheet-field">
+              <label for="cellAvailable">可用原液体积（mL）</label>
+              <input id="cellAvailable" class="numeric-input" inputmode="decimal" placeholder="选填，用于核对余量" autocomplete="off">
+            </div>
+            <div class="worksheet-field">
+              <label for="cellExtra">额外预留（%）</label>
+              <input id="cellExtra" class="numeric-input" inputmode="decimal" placeholder="0" autocomplete="off">
+              <p class="hint">多配 10% 填 10。</p>
+            </div>
+          </div>
+          <div id="stockError" class="notice" role="alert" hidden></div>
+        </aside>
+        <main class="glass worksheet">
+          <section class="worksheet-inputs">
+            <div class="section-head">
+              <h2>分组与每孔用量</h2>
+              <button id="cellAdd">增加一组</button>
+            </div>
+            <div class="cell-grid column-labels">
+              <span>组名</span><span>孔数</span><span>活细胞数（个/孔）</span><span>加液量（µL/孔）</span>
+            </div>
+            <div id="cellGroups"></div>
+            <div id="cellError" class="notice" role="alert" hidden></div>
+            <div class="calculate-actions">
+              <span id="cellGroupCount" class="muted"></span>
+              <button id="cellCalculate" class="primary">计算取液量</button>
+            </div>
+          </section>
+          <div class="divider"></div>
+          <section class="results" aria-labelledby="cellResultHeading">
+            <div class="section-head">
+              <h2 id="cellResultHeading">取液与补液</h2>
+              <span id="cellSummary" class="muted"></span>
+            </div>
+            <div id="cellEmpty" class="empty-result">填写活细胞浓度和每组用量后计算。</div>
+            <div id="cellOutput" hidden>
+              <div id="cellTotals" aria-live="polite">
+                <div>共取细胞原液<strong id="cellStock"></strong></div>
+                <div>共补培养基<strong id="cellMedium"></strong></div>
+                <div>配制总体积<strong id="cellVolume"></strong></div>
+              </div>
+              <p id="cellBalance" role="status" hidden></p>
+              <div class="result-viewport" tabindex="0" role="region" aria-label="各组配制用量">
+                <table><thead><tr><th>组名</th><th>孔数</th><th>活细胞数<br>（个）</th><th>取原液<br>（µL）</th><th>补培养基<br>（µL）</th><th>配成<br>（µL）</th></tr></thead>
+                <tbody id="cellRows"></tbody></table>
+              </div>
+              <p class="hint" id="cellNote"></p>
+            </div>
+          </section>
+        </main>
+      </div>
+    </section>
+  </div>
+  <dialog id="cfuDialog" class="cfu-dialog" aria-labelledby="cfuTitle" aria-describedby="cfuDescription">
+    <div class="cfu-dialog-shell">
+      <header class="cfu-header"><div><h2 id="cfuTitle">OD600 ↔ CFU</h2><p id="cfuDescription">使用自定义校准系数，估算原液浓度。</p></div><button type="button" id="cfuClose" class="subtle">关闭</button></header>
+      <p class="cfu-intro">OD600 与 CFU 没有统一换算系数，请使用同菌株和测量条件下的校准系数。结果为估算，不替代平板计数。</p>
+      <div id="cfuStorageNotice" class="notice cfu-notice" role="alert" hidden></div>
+      <div class="cfu-layout">
+        <section class="cfu-calibration cfu-pane" aria-labelledby="cfuLibraryHeading">
+          <div class="section-head"><h3 id="cfuLibraryHeading">校准系数库</h3><span id="cfuProfileCount" class="muted">0 个方案</span></div>
+          <label for="cfuProfiles" class="cfu-label">已保存方案</label><select id="cfuProfiles" aria-label="选择校准方案"><option value="">暂无已保存方案</option></select>
+          <div class="cfu-pair cfu-library-actions"><button type="button" id="cfuLoad" disabled>调用方案</button><button type="button" id="cfuNew">新建</button></div>
+          <p id="cfuCurrent" class="hint">当前方案：未保存</p>
+          <label for="cfuName" class="cfu-label">方案名称</label><input id="cfuName" autocomplete="off" maxlength="120" placeholder="用于保存和调用">
+          <label for="cfuSpecies" class="cfu-label">菌种 / 菌株（可选）</label><input id="cfuSpecies" autocomplete="off" maxlength="120">
+          <label for="cfuCoefficient" class="cfu-label">校准系数 k</label><input id="cfuCoefficient" inputmode="decimal" autocomplete="off" aria-describedby="cfuCoefficientHint" placeholder="填写你的校准系数">
+          <p id="cfuCoefficientHint" class="hint">每单位 OD600 对应的 CFU/mL，支持科学计数法。仅采用过原点的线性关系。</p>
+          <details class="cfu-options"><summary>适用范围与测量条件（可选）</summary><div class="cfu-options-content">
+            <p class="hint">范围对应实测或预计实测 OD600，按校准时的测量条件填写。</p>
+            <div class="cfu-pair"><label class="cfu-label">OD600 下限<input id="cfuOdMin" inputmode="decimal" autocomplete="off" placeholder="可留空"></label><label class="cfu-label">OD600 上限<input id="cfuOdMax" inputmode="decimal" autocomplete="off" placeholder="可留空"></label></div>
+            <label for="cfuNotes" class="cfu-label">仪器、培养条件或备注</label><input id="cfuNotes" autocomplete="off" maxlength="1000">
+          </div></details>
+          <button type="button" id="cfuSaveAs" class="wide">保存为新方案</button>
+          <div class="cfu-pair"><button type="button" id="cfuUpdate" disabled>更新当前方案</button><button type="button" id="cfuDelete" class="danger" disabled>删除</button></div>
+          <p class="hint">只保存校准系数与条件，不保存本轮 OD600 / CFU 读数。</p>
+        </section>
+        <section class="cfu-converter cfu-pane" aria-labelledby="cfuConvertHeading">
+          <h3 id="cfuConvertHeading">本次换算</h3>
+          <label for="cfuDirection" class="cfu-label">换算方向</label><select id="cfuDirection"><option value="od_to_cfu">OD600 → CFU/mL</option><option value="cfu_to_od">CFU/mL → OD600</option></select>
+          <div class="cfu-inputs"><label class="cfu-label"><span id="cfuValueLabel">实测 OD600（已扣空白）</span><input id="cfuValue" inputmode="decimal" autocomplete="off" aria-describedby="cfuValueHint"></label><label class="cfu-label">测前稀释倍数<input id="cfuDilution" inputmode="decimal" autocomplete="off" value="1" aria-describedby="cfuDilutionHint"></label></div>
+          <p id="cfuValueHint" class="hint">填写 OD600 的实际读数，不自动使用配液页面中的 OD。</p>
+          <p id="cfuDilutionHint" class="hint">原液直接测量填 1；测量前稀释后，填写相应倍数。</p>
+          <button type="button" id="cfuCalculate" class="primary">换算浓度</button>
+          <div id="cfuError" class="notice cfu-notice" role="alert" hidden></div>
+          <section class="cfu-result" aria-labelledby="cfuResultHeading"><div class="section-head"><h3 id="cfuResultHeading">换算结果</h3><span id="cfuResultBadge" class="badge">待换算</span></div>
+            <div class="cfu-metric"><span id="cfuMetricLabel">估算原液 CFU/mL</span><strong id="cfuMetricValue">—</strong></div>
+            <dl class="cfu-result-pair"><div><dt id="cfuMeasuredLabel">实测 OD600</dt><dd id="cfuMeasuredValue">—</dd></div><div><dt id="cfuSecondaryLabel">原液等效 OD600</dt><dd id="cfuSecondaryValue">—</dd></div></dl>
+            <p id="cfuEmpty" class="hint">先填写或调用左侧校准系数，再填写本次读数并换算。</p>
+            <div id="cfuWarnings" class="cfu-warnings" role="status" aria-live="polite" hidden></div>
+            <p id="cfuFormula" class="hint">估算原液 CFU/mL = k × 实测 OD600 × 测前稀释倍数</p>
+            <details id="cfuRecord" class="cfu-record" hidden><summary>查看完整换算记录</summary><div class="cfu-record-viewport"><table><thead><tr id="cfuResultHeaders"></tr></thead><tbody id="cfuResultRows"></tbody></table></div></details>
+          </section>
+          <div class="cfu-result-actions"><button type="button" id="cfuCopy" disabled>复制换算结果</button><button type="button" id="cfuExport" disabled>导出 CSV</button></div>
+          <p class="hint cfu-scope">仅用于所校准的单一菌株；不由混合菌总 OD 拆分各菌 CFU。</p>
+        </section>
+      </div>
+      <footer class="cfu-footer"><span id="cfuStatus" role="status" aria-live="polite">填写校准系数后开始换算。</span><span>Ctrl + Enter 换算 · Ctrl + S 保存系数</span></footer>
+    </div>
+  </dialog>
+  <dialog id="modal" aria-labelledby="modalTitle"><form method="dialog"><h2 id="modalTitle"></h2><p id="modalBody"></p><label id="modalInputLabel" hidden>模板名称<input id="modalInput" autocomplete="off"></label><div class="dialog-actions"><button type="button" value="cancel" id="modalCancel">取消</button><button value="ok" id="modalOK" class="primary">确认</button></div></form></dialog>
+  <script src="app.js"></script><script src="cfu.js"></script><script src="materials.js"></script><script src="cells.js"></script>
+<script src="web.js"></script><script src="mobile.js"></script></body></html>

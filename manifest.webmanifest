@@ -1,0 +1,1 @@
+{"name": "实验配液计算器", "short_name": "配液计算器", "lang": "zh-CN", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "theme_color": "#dcecff", "background_color": "#e9f4ff", "icons": [{"src": "icon192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon512.png", "sizes": "512x512", "type": "image/png"}]}

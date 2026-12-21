@@ -1,0 +1,67 @@
+#cellsPanel {
+  font-variant-numeric: tabular-nums;
+  --control-height: 38px;
+}
+#cellsPanel .sidebar { gap: 18px; }
+#stockFields { display: grid; gap: 20px; }
+#cellsPanel input { width: 100%; font-size: 15px; }
+#cellsPanel input::placeholder { color: #536b87; font-size: 14px; }
+#cellsPanel .hint { margin: 3px 0 0; }
+.cell-grid {
+  display: grid;
+  grid-template-columns: minmax(90px,1.25fr) minmax(64px,.55fr) 1fr 1fr 28px;
+  gap: 10px;
+  align-items: center;
+}
+.cell-grid.column-labels { margin-top: 14px; }
+.cell-grid span:not(:first-child) { text-align: right; padding-right: 6px; }
+#cellGroups {
+  max-height: 232px;
+  margin: -5px;
+  padding: 5px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+#cellGroups .cell-grid + .cell-grid { margin-top: 8px; }
+#cellsPanel .calculate-actions { margin-top: 16px; }
+#cellEmpty {
+  min-height: 110px;
+  flex: none;
+  color: var(--muted);
+  border-block: 1px solid rgba(92,126,172,.2);
+}
+#cellTotals {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  padding: 10px 0 16px;
+  color: var(--muted);
+}
+#cellTotals strong {
+  display: block;
+  font-size: 19px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#cellTotals #cellStock { font-size: 26px; color: #174984; }
+#cellBalance { margin: -4px 0 12px; font-weight: 600; }
+#cellsPanel .result-viewport { min-height: 0; max-height: 260px; }
+#cellRows tr { background: transparent; font-weight: 400; }
+#cellRows td:nth-child(4) {
+  color: #174984;
+  background: rgba(219,233,254,.5);
+  font-weight: 700;
+  font-size: 16px;
+}
+#cellsPanel #cellNote { margin-top: 9px; }
+#cellsPanel .notice { margin: 8px 0; color: #812737; background: #fff1f3; border-color: #ba6674; }
+@media (max-width: 820px) {
+  #cellsPanel .workspace { grid-template-areas: "templates" "worksheet"; }
+  #cellsPanel .sidebar { gap: 8px; }
+  #stockFields { grid-template-columns: 1.2fr 1.1fr .85fr; gap: 10px; align-items: start; }
+  #cellsPanel .cell-grid { gap: 6px; }
+}
+@media (forced-colors: active) {
+  #cellsPanel #cellStock, #cellRows td:nth-child(4) { color: CanvasText; }
+}

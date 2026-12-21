@@ -1,0 +1,5 @@
+body .app{padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.phone-actions{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.app input,.app select{font-size:16px}
+.offline-toast{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);border-radius:20px;background:#163b69;color:white;padding:9px 16px;font-size:14px;white-space:nowrap;z-index:105}
+.phone-version button{font-size:14px;margin-left:6px;padding:4px 7px;min-height:36px}
