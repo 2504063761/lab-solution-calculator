@@ -1,5 +1,5 @@
 const prefix='labmix:'+self.registration.scope+':';
-const cacheName=prefix+'3af474c5d8e1d3e2';
+const cacheName=prefix+'c654f8202519afa5';
 const files=["LICENSE.txt", "app.js", "brand-wordmark.svg", "brand.css", "cells.css", "cells.js", "cfu.js", "engine-worker.js", "index.html", "materials.css", "materials.js", "mobile.css", "mobile.js", "pyodide-lock.json", "pyodide.asm.js", "pyodide.asm.wasm", "pyodide.js", "python_stdlib.zip", "sources.json", "splash.js", "style.css", "water.mp4", "water.png", "web.js", "install.html", "pwa.css", "icon180.png", "icon192.png", "icon512.png", "manifest.webmanifest"];
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(cacheName);

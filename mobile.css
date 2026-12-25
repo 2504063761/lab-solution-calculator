@@ -195,3 +195,14 @@ button{min-height:42px;padding-inline:10px}
 .phone-help .phone-version{margin:0}
 .phone-help .dialog-actions{margin-top:12px}
 .phone-help #modalOK{width:100%;min-height:48px}
+/* Expanded templates live in the page flow. Only long lists scroll internally. */
+.phone-templates > .sidebar {
+  overflow: visible;
+  overscroll-behavior: auto;
+}
+.phone-templates :is(#templateList, #materialTemplates) {
+  overscroll-behavior-y: auto;
+}
+.phone-templates .material-template:only-child .material-template-grip {
+  touch-action: auto;
+}
